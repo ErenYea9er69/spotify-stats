@@ -11,7 +11,12 @@ export default async function handler(req, res) {
     return res.end();
   }
 
-  if (!code || !state || state !== cookies.sp_oauth_state) {
+  if (!code || !state) {
+    res.writeHead(302, { Location: "/?error=missing_code_or_state" });
+    return res.end();
+  }
+
+  if (state !== cookies.sp_oauth_state) {
     res.writeHead(302, { Location: "/?error=state_mismatch" });
     return res.end();
   }
@@ -26,7 +31,8 @@ export default async function handler(req, res) {
     res.writeHead(302, { Location: "/stats" });
     res.end();
   } catch (err) {
-    res.writeHead(302, { Location: "/?error=token_exchange_failed" });
+    const detail = encodeURIComponent(err.message || "token_exchange_failed");
+    res.writeHead(302, { Location: "/?error=token_exchange_failed&detail=" + detail });
     res.end();
   }
 }
